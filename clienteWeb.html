@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Gatos Favoritos</title>
+</head>
+<body>
+  <h1>Raças de Gatos</h1>
+  <ul id="breeds"></ul>
+
+  <h2>Favoritos</h2>
+  <ul id="favorites"></ul>
+
+  <script>
+    const apiBase = 'http://localhost:3000';
+
+    async function loadBreeds() {
+      try {
+        const res = await fetch(`${apiBase}/cats/breeds`);
+        if (!res.ok) {
+          throw new Error(`Erro do servidor: ${res.status}`);
+        }
+
+        const data = await res.json();
+        console.log('Raças recebidas:', data);
+        const list = document.getElementById('breeds');
+        list.innerHTML = '';
+        data.breeds.forEach(breed => {
+          const li = document.createElement('li');
+          li.textContent = breed.name;
+          const btn = document.createElement('button');
+          btn.textContent = 'Favoritar';
+          btn.onclick = () => favoriteBreed(breed.id);
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+      } catch (error) {
+        console.error('Erro ao buscar raças:', error);
+        alert('Erro ao buscar raças: ' + error.message);
+      }
+    }
+
+    async function favoriteBreed(breedId) {
+      try {
+        const res = await fetch(`${apiBase}/favorites`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ breedId })
+        });
+        if (!res.ok) {
+          throw new Error(`Erro ao favoritar: ${res.status}`);
+        }
+        await loadFavorites();
+      } catch (error) {
+        console.error(error);
+        alert('Erro ao favoritar raça: ' + error.message);
+      }
+    }
+
+    async function loadFavorites() {
+      try {
+        const res = await fetch(`${apiBase}/favorites`);
+        if (!res.ok) {
+          throw new Error(`Erro ao buscar favoritos: ${res.status}`);
+        }
+        const data = await res.json();
+        const list = document.getElementById('favorites');
+        list.innerHTML = '';
+        data.favorites.forEach(breedId => {
+          const li = document.createElement('li');
+          li.textContent = breedId;
+          list.appendChild(li);
+        });
+      } catch (error) {
+        console.error('Erro ao buscar favoritos:', error);
+        alert('Erro ao buscar favoritos: ' + error.message);
+      }
+    }
+
+    // Inicializa ao carregar
+    loadBreeds();
+    loadFavorites();
+  </script>
+</body>
+</html>

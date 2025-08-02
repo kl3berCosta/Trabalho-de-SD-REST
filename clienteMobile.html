@@ -1,0 +1,57 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, Button, FlatList, SafeAreaView } from 'react-native';
+
+const API = 'http://10.0.2.2:3000'; // ou o IP da máquina se for físico
+
+export default function App() {
+  const [breeds, setBreeds] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    fetchBreeds();
+    fetchFavorites();
+  }, []);
+
+  const fetchBreeds = async () => {
+    const res = await fetch(`${API}/cats/breeds`);
+    const data = await res.json();
+    setBreeds(data.breeds);
+  };
+
+  const favoriteBreed = async (breedId) => {
+    await fetch(`${API}/favorites`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ breedId })
+    });
+    fetchFavorites();
+  };
+
+  const fetchFavorites = async () => {
+    const res = await fetch(`${API}/favorites`);
+    const data = await res.json();
+    setFavorites(data.favorites);
+  };
+
+  return (
+    <SafeAreaView style={{ flex: 1, padding: 20 }}>
+      <Text style={{ fontSize: 20 }}>Raças</Text>
+      <FlatList
+        data={breeds}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={{ marginVertical: 5 }}>
+            <Text>{item.name}</Text>
+            <Button title="Favoritar" onPress={() => favoriteBreed(item.id)} />
+          </View>
+        )}
+      />
+      <Text style={{ fontSize: 20, marginTop: 20 }}>Favoritos</Text>
+      <FlatList
+        data={favorites}
+        keyExtractor={(item) => item}
+        renderItem={({ item }) => <Text>{item}</Text>}
+      />
+    </SafeAreaView>
+  );
+}
